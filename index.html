@@ -65,7 +65,7 @@ main{max-width:820px;margin:auto;padding:24px 16px 80px}
 .opt .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;font-size:12px;font-weight:800}
 .opt.sq .dot{border-radius:6px}
 .opt.sel{border-color:var(--leaf);background:var(--soft)}
-.opt.sel .dot{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.opt.sel .dot{background:var(--leaf);border-color:var(--leaf);box-shadow:inset 0 0 0 4px var(--card)}
 .done .opt{cursor:default}
 .opt.right{border-color:var(--ok);background:var(--okbg)}
 .opt.wrong{border-color:var(--bad);background:var(--badbg)}
@@ -177,8 +177,11 @@ function resetT(){stopT();tmEl.textContent=fmt(LIMIT);tmEl.classList.remove('low
 const save=()=>{started=true;startT()};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const AB='ABCDEF';
+const LAST=/барлық жауап|дұрыс жауап жоқ|бәрі жатады/i;
+function perm(q){const idx=q.o.map((o,j)=>j),fix=idx.filter(j=>LAST.test(q.o[j])),mov=idx.filter(j=>!LAST.test(q.o[j]));
+ for(let k=mov.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[mov[k],mov[r]]=[mov[r],mov[k]]}return mov.concat(fix)}
 function body(q,i){
- if(q.t==='mc'||q.t==='ms')return '<div class="opts">'+q.o.map((o,j)=>`<button class="opt${q.t==='ms'?' sq':''}" data-i="${i}" data-j="${j}"><span class="dot">${AB[j]}</span>${esc(o)}</button>`).join('')+'</div>';
+ if(q.t==='mc'||q.t==='ms')return '<div class="opts">'+perm(q).map(j=>`<button class="opt${q.t==='ms'?' sq':''}" data-i="${i}" data-j="${j}"><span class="dot"></span>${esc(q.o[j])}</button>`).join('')+'</div>';
  if(q.t==='mt')return `<div class="keys">${esc(q.legend)}</div>`+q.rows.map((r,k)=>`<div class="mrow"><span>${esc(r)}</span><span class="seg">${q.cols.map((c,j)=>`<button data-i="${i}" data-k="${k}" data-j="${j}" aria-label="${esc(r)}: ${c}">${c}</button>`).join('')}</span></div>`).join('');
  return '<div class="fld">'+q.b.map((b,k)=>`${b.l?`<label for="f${i}_${k}">${esc(b.l)}</label>`:''}<input id="f${i}_${k}" data-i="${i}" data-k="${k}" placeholder="Жауабыңды жаз…" autocomplete="off">`).join('')+'</div>';
 }
@@ -206,7 +209,7 @@ function check(q,i){const v=S[i];
  if(q.t==='mt')return !!v&&q.a.every((a,k)=>v[k]===a);
  return q.b.every((b,k)=>{const t=norm((v&&v[k])||'');return t&&b.k.some(kw=>t.includes(norm(kw)))});
 }
-function key(q){if(q.t==='mc'||q.t==='ms')return q.a.map(a=>AB[a]+') '+q.o[a]).join(' / ');
+function key(q){if(q.t==='mc'||q.t==='ms')return q.a.map(a=>q.o[a]).join(' / ');
  if(q.t==='mt')return q.rows.map((r,k)=>r.split('.')[0]+' → '+q.cols[q.a[k]]).join('; ');
  return q.b.map(b=>(b.l?b.l.replace(/…/g,'').trim()+': ':'')+b.s).join('<br>')}
 function gfVals(nm,ok,p){
